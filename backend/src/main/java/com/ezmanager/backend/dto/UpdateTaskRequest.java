@@ -2,6 +2,7 @@ package com.ezmanager.backend.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 import jakarta.validation.constraints.NotBlank;
@@ -37,4 +38,8 @@ public class UpdateTaskRequest {
 
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+
+    private LocalTime time;
+    public LocalTime getTime() { return time; }
+    public void setTime(LocalTime time) { this.time = time; }
 }

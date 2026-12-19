@@ -2,6 +2,7 @@ package com.ezmanager.backend.dto;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 import com.ezmanager.backend.model.Task;
@@ -12,6 +13,7 @@ public class TaskResponse {
     private String name;
     private String description;
     private LocalDate date;
+    private LocalTime time;
     private Boolean wholeDay;
     private LocalDateTime createdAt;
     private LocalDateTime completedAt;
@@ -23,6 +25,7 @@ public class TaskResponse {
         this.name = task.getName();
         this.description = task.getDescription();
         this.date = task.getDate();
+        this.time = task.getTime();
         this.wholeDay = task.getWholeDay();
         this.createdAt = task.getCreatedAt();
         this.completedAt = task.getCompletedAt();
@@ -34,6 +37,7 @@ public class TaskResponse {
     public String getName() { return name; }
     public String getDescription() { return description; }
     public LocalDate getDate() { return date; }
+    public LocalTime getTime() { return time; }
     public Boolean getWholeDay() { return wholeDay; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getCompletedAt() { return completedAt; }

@@ -2,6 +2,7 @@ package com.ezmanager.backend.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -67,6 +68,12 @@ public class Task {
         name = "subtask_of"
     )
     private UUID subtaskOf;
+
+    @Column(
+        nullable = true,
+        name = "task_time"
+    )
+    private LocalTime time;
 
 
     //getters and setters
@@ -139,4 +146,7 @@ public class Task {
     public void setSubtaskOf(UUID subtaskOf) {
         this.subtaskOf = subtaskOf;
     }
+
+    public LocalTime getTime() { return time; }
+    public void setTime(LocalTime time) { this.time = time; }
 }
