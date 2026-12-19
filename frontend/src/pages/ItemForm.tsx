@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
+import Toast from "../components/Toast";
+import { useToast } from "../hooks/useToast";
 
 const ItemForm = () : React.ReactNode => {
     const token = useAuthStore.getState().token;
@@ -13,7 +15,7 @@ const ItemForm = () : React.ReactNode => {
     const [size, setSize] = useState<string>('');
     const [measure, setMeasure] = useState<string>('');
     const [error, setError] = useState<string>('');
-    const navigate = useNavigate();
+    const { message: toastMsg, show: showToast } = useToast();
 
     const getFormData = (): void => {
         fetch(`${import.meta.env.VITE_API_URL}/api/shoppingitems/${itemIdFromUrl}`, {
@@ -125,7 +127,8 @@ const ItemForm = () : React.ReactNode => {
                 throw new Error('Mandatory fields missing');
             };
             if (itemId) { await updateItem() } else { await createNewItem() }
-            navigate('/items');
+            showToast(itemId ? 'Changes saved ✓' : 'Item created ✓');
+            setError('');
         } catch (error) {
             console.log(error)
         }
@@ -133,41 +136,59 @@ const ItemForm = () : React.ReactNode => {
 
     return (
         <>
+        <div className="form-page">
             <Header
                 header="Items"
-                isNavigationButtonVisible={true}
                 username={null}
-            ></Header>
-            <div className="card">
-                <input type="text" placeholder="name" className="form-input" value={name} onChange={e => {setName(e.target.value)}}/>
-                <input type="text" placeholder="category" className="form-input" value={category} onChange={e => {setCategory(e.target.value)}}/>
-                <input
-                    type="text"
-                    inputMode="decimal"
-                    placeholder="price"
-                    className="form-input"
-                    value={price}
-                    onChange={handlePriceChange}
-                    onKeyDown={handleKeyDown}
-                />
-                <input 
-                    type="text" 
-                    placeholder="size" 
-                    className="form-input" 
-                    value={size} 
-                    onChange={handleSizeChange}
-                    onKeyDown={handleKeyDown}
-                />
-                <input type="text" placeholder="measure" className="form-input" value={measure} onChange={e => {setMeasure(e.target.value)}}/>
-                <div className="submit-form-container">
-                    <button className="submit-form-button" onClick={submitForm}>{itemId ? 'Apply Changes' : 'Submit'}</button>
-                    { error && 
-                        <div className="error-message-container">
-                            <p className="error-message">{error}</p>
+            />
+            <div className="form-body">
+                <div className="card form-card">
+                    <div className="form-scroll-area">
+                        <div className="form-field">
+                            <input type="text" placeholder="name" className="form-input" value={name} onChange={e => setName(e.target.value)} />
                         </div>
-                    }
-                </div>                
+                        <div className="form-field">
+                            <input type="text" placeholder="category" className="form-input" value={category} onChange={e => setCategory(e.target.value)} />
+                        </div>
+                        <div className="form-field">
+                            <input
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="price"
+                                className="form-input"
+                                value={price}
+                                onChange={handlePriceChange}
+                                onKeyDown={handleKeyDown}
+                            />
+                        </div>
+                        <div className="form-field">
+                            <input
+                                type="text"
+                                placeholder="size"
+                                className="form-input"
+                                value={size}
+                                onChange={handleSizeChange}
+                                onKeyDown={handleKeyDown}
+                            />
+                        </div>
+                        <div className="form-field">
+                            <input type="text" placeholder="measure" className="form-input" value={measure} onChange={e => setMeasure(e.target.value)} />
+                        </div>
+                    </div>
+                    <div className="submit-form-container">
+                        <button className="submit-form-button" onClick={submitForm}>
+                            {itemId ? 'Apply Changes' : 'Submit'}
+                        </button>
+                        {error &&
+                            <div className="error-message-container">
+                                <p className="error-message">{error}</p>
+                            </div>
+                        }
+                    </div>
+                </div>
             </div>
+        </div>
+        <Toast message={toastMsg} />
         </>
     )
 }

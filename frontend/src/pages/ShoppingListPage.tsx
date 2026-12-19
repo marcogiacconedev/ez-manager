@@ -69,7 +69,6 @@ const ShoppingListPage = (): React.ReactNode => {
             <Header
                 header="Shopping"
                 username={null}
-                isNavigationButtonVisible={true}
             ></Header>
             <div className="card-container">
                 <div className="card">

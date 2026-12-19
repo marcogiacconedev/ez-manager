@@ -1,20 +1,18 @@
-// types
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type CalendarProps = {
   onSelectDate?: (date: Date) => void;
   selectedDate: Date | null;
   onReset?: () => void;
   isResetButtonVisible?: boolean;
+  activeDates?: Set<string>;
+  onMonthChange?: (year: number, month: number) => void;
 };
 
 type MonthState = {
   year: number;
   month: number; // 0–11
 };
-
-// constants
 
 const MONTHS: string[] = [
   "January","February","March","April","May","June",
@@ -23,23 +21,28 @@ const MONTHS: string[] = [
 
 const DAYS: string[] = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
-// Helper
-
 function daysInMonth(year: number, month: number): number {
   return new Date(year, month + 1, 0).getDate();
 }
 
-// Restituisce 0=Lunedì … 6=Domenica
 function firstDayOfMonth(year: number, month: number): number {
   const d = new Date(year, month, 1).getDay();
   return d === 0 ? 6 : d - 1;
 }
 
-export default function Calendar({ onSelectDate, selectedDate, onReset, isResetButtonVisible }: CalendarProps) {
+function toDateKey(year: number, month: number, day: number): string {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export default function Calendar({ onSelectDate, selectedDate, onReset, isResetButtonVisible, activeDates, onMonthChange }: CalendarProps) {
   const [cur, setCur] = useState<MonthState>(() => {
     const d = selectedDate ?? new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
   });
+
+  useEffect(() => {
+    onMonthChange?.(cur.year, cur.month);
+  }, [cur.year, cur.month]);
 
   const total     = daysInMonth(cur.year, cur.month);
   const start     = firstDayOfMonth(cur.year, cur.month);
@@ -85,6 +88,11 @@ export default function Calendar({ onSelectDate, selectedDate, onReset, isResetB
     );
   }
 
+  function hasTask(day: number): boolean {
+    if (!activeDates) return false;
+    return activeDates.has(toDateKey(cur.year, cur.month, day));
+  }
+
   return (
     <div className="calendar">
       <div className="calendar__header">
@@ -110,6 +118,7 @@ export default function Calendar({ onSelectDate, selectedDate, onReset, isResetB
               "calendar__day",
               isSelected(d) ? "calendar__day--selected" : "",
               isToday(d)    ? "calendar__day--today"    : "",
+              hasTask(d)    ? "calendar__day--has-tasks" : "",
             ].join(" ").trim()}
           >
             {d}

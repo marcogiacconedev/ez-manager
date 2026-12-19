@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import DropdownButton from "../components/DropdownButton";
 import EmptyListRow from "../components/EmptyListRow";
+import Toast from "../components/Toast";
+import { useToast } from "../hooks/useToast";
 
 export interface ShoppingListRequest {
     name: string,
@@ -73,7 +75,7 @@ const ShoppingListForm = (): React.ReactNode => {
     const [isAddItemsOpen, setIsAddItemsOpen] = useState<boolean>(false);
     const [availableItems, setAvailableItems] = useState<Item[]>([]);
     const [filteredAvailableItems, setFilteredAvailableItems] = useState<Item[]>([]);
-    const navigate = useNavigate();
+    const { message: toastMsg, show: showToast } = useToast();
 
     useEffect(() => {
         // se siamo in modalita edit prende i metadati della lista
@@ -231,9 +233,9 @@ const ShoppingListForm = (): React.ReactNode => {
                 throw new Error("Errore nella chiamata api");
             }
 
-            const data = await response.json();
-            console.log(data);
-            navigate('/shopping');
+            await response.json();
+            showToast(shoppingListId ? 'Changes saved ✓' : 'List created ✓');
+            setError('');
         } catch (error) {
             console.log(error);
         } finally {
@@ -259,13 +261,17 @@ const ShoppingListForm = (): React.ReactNode => {
 
     return (
         <>
+        <div className="form-page">
             <Header
                 header="Shopping"
                 username={null}
-                isNavigationButtonVisible={true}
-            ></Header>
-            <div className="card">
-                <input type="text" placeholder="name" className="form-input" value={name} onChange={e => {setName(e.target.value)}}/>
+            />
+            <div className="form-body">
+            <div className="card form-card">
+                <div className="form-scroll-area">
+                <div className="form-field">
+                    <input type="text" placeholder="name" className="form-input" value={name} onChange={e => setName(e.target.value)} />
+                </div>
                 <DropdownButton
                     header="items"
                     dropdownOpen={isListOpen}
@@ -380,18 +386,26 @@ const ShoppingListForm = (): React.ReactNode => {
                     marginTop="1.5rem"
                     marginBottom="0"                    
                 ></DropdownButton>
-                {isNotesDropdownOpen &&
-                    <textarea name="notes" id="notes" placeholder="notes" className="form-textarea" value={notes} onChange={e => {setNotes(e.target.value)}}></textarea>            
-                }
+                {isNotesDropdownOpen && (
+                    <div className="form-field">
+                        <textarea name="notes" id="notes" placeholder="notes" className="form-textarea" value={notes} onChange={e => setNotes(e.target.value)} />
+                    </div>
+                )}
+                </div>
                 <div className="submit-form-container">
-                    <button className="submit-form-button" onClick={submitForm}>{shoppingListId ? 'Apply Changes' : 'Submit'}</button>
-                    { error && 
+                    <button className="submit-form-button" onClick={submitForm}>
+                        {shoppingListId ? 'Apply Changes' : 'Submit'}
+                    </button>
+                    {error &&
                         <div className="error-message-container">
                             <p className="error-message">{error}</p>
                         </div>
                     }
                 </div>
             </div>
+            </div>
+        </div>
+        <Toast message={toastMsg} />
         </>
     )
 }

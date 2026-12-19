@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './App.css'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
@@ -9,11 +9,18 @@ import TaskForm from './pages/TaskForm'
 import ShoppingListForm from './pages/ShoppingListForm'
 import ItemPage from './pages/ItemPage'
 import ItemForm from './pages/ItemForm'
+import NavDrawer from './components/NavDrawer'
+import { NavProvider } from './context/NavContext'
+import LinkPage from './pages/LinkPage'
+import LinkForm from './pages/LinkForm'
+import NotFoundPage from './pages/NotFoundPage'
 
 function App() {
 
   return (
+    <NavProvider>
     <BrowserRouter>
+      <NavDrawer />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/home" element={
@@ -66,9 +73,29 @@ function App() {
             <ItemForm />
           </ProtectedRoute>
         } />                 
-        <Route path="*" element={<Navigate to="/home" replace />} />        
+        <Route path="/links" element={
+          <ProtectedRoute>
+            <LinkPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/links/create" element={
+          <ProtectedRoute>
+            <LinkForm />
+          </ProtectedRoute>
+        } />
+        <Route path="/links/create/:linkId" element={
+          <ProtectedRoute>
+            <LinkForm />
+          </ProtectedRoute>
+        } />
+        <Route path="*" element={
+          <ProtectedRoute>
+            <NotFoundPage />
+          </ProtectedRoute>
+        } />
       </Routes>
     </BrowserRouter>
+    </NavProvider>
   )
 }
 

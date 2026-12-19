@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Calendar from "../components/Calendar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import DropdownButton from "../components/DropdownButton";
 import AddButton from "../components/AddButton";
 import Header from "../components/Header";
@@ -12,7 +12,11 @@ const TaskPage = (): React.ReactNode => {
     const token = useAuthStore.getState().token;
     const [tasks, setTasks] = useState<Task[]>([]);
     const [page, setPage] = useState<number>(0);
-    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const [searchParams] = useSearchParams();
+    const dateFromUrl = searchParams.get('date');
+    const [selectedDate, setSelectedDate] = useState<Date | null>(
+        dateFromUrl ? new Date(dateFromUrl + 'T12:00:00') : null
+    );
     const resultsPerPage = 4;
     const [totalPages, setTotalPages] = useState<number>(0);
     const navigate = useNavigate();
@@ -72,7 +76,6 @@ const TaskPage = (): React.ReactNode => {
             <Header
                 header="Task"
                 username={null}
-                isNavigationButtonVisible={true}
             ></Header>
             <div className="card-container">
                 <div className="card">
