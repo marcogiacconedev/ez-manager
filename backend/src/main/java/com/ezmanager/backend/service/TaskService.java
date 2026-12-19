@@ -2,7 +2,9 @@ package com.ezmanager.backend.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -64,6 +66,15 @@ public class TaskService {
         task.setCompletedAt(dto.getCompletedAt());
 
         return new TaskResponse(taskRepository.save(task));
+    }
+
+    public List<String> getActiveDates(UUID userId, int year, int month) {
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+        return taskRepository.findActiveDatesByUserIdBetween(userId, start, end)
+            .stream()
+            .map(LocalDate::toString)
+            .collect(Collectors.toList());
     }
 
     public void deleteTask(UUID taskId, UUID userId) {

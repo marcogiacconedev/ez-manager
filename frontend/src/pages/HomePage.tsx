@@ -1,10 +1,9 @@
+import { useEffect, useState } from "react";
 import { useAuthStore } from "../store/useAuthStore";
-import useTaskApi from "../hooks/useTaskApi";
 import { useNavigate } from "react-router-dom";
 import DropdownButton from "../components/DropdownButton";
-import { useState } from "react";
 import Header from "../components/Header";
-import EmptyListRow from "../components/EmptyListRow";
+import Calendar from "../components/Calendar";
 
 export interface Task {
     id: string,
@@ -22,10 +21,11 @@ const HomePage = (): React.ReactNode => {
     const username: string | null = useAuthStore.getState().username;
     const token: string | null = useAuthStore.getState().token;
     const logout = useAuthStore((state) => state.logout);
-    const navigate = useNavigate(); 
-    const { tasks } = useTaskApi(0, 5);
+    const navigate = useNavigate();
     const [isSectionsDropdownOpen, setIsSectionsDropdownOpen] = useState<boolean>(false);
-    const [isAlertsDropdownOpen, setisAlertsDropdownOpen] = useState<boolean>(false);
+    const [isAlertsDropdownOpen, setIsAlertsDropdownOpen] = useState<boolean>(false);
+    const [activeDates, setActiveDates] = useState<Set<string>>(new Set());
+
     const handleLogout = (): void => {
         logout();
         navigate('/login');
@@ -36,6 +36,19 @@ const HomePage = (): React.ReactNode => {
         return
     }
 
+    const fetchActiveDates = (year: number, month: number): void => {
+        fetch(`${import.meta.env.VITE_API_URL}/api/tasks/active-dates?year=${year}&month=${month + 1}`, {
+            headers: { "Authorization": `Bearer ${token}` }
+        })
+        .then(res => res.json())
+        .then((dates: string[]) => setActiveDates(new Set(dates)));
+    };
+
+    const onDaySelect = (date: Date): void => {
+        const dateStr = date.toISOString().split('T')[0];
+        navigate(`/tasks?date=${dateStr}`);
+    };
+
     return (
         <>
             <div>
@@ -45,57 +58,52 @@ const HomePage = (): React.ReactNode => {
                     isNavigationButtonVisible={false}
                 ></Header>
                 <div className="card-container">
-                    <h2 className="header-2">Task</h2>
+                    <h2 className="header-2">Schedule</h2>
                     <div className="card">
-                        <EmptyListRow
-                            isRowVisible={tasks.length < 1}
-                            text={'No tasks found ♫ ♪​'}
-                        ></EmptyListRow>
-                        { tasks.map((task) => (
-                            <div key={task.id} className="task-display-row" onClick={() => navigate(`/tasks/create/${task.id}`)}>
-                                <div className={`task-completed-led ${task.completedAt ? 'completed' : ''}`}></div>
-                                <p className="task-display-item task-date">▶ {new Date(task.date).toDateString()}</p>
-                                <p className="task-display-item task-name">▻ {task.name}</p>
-                                {task.description !== '' && <p className="task-display-item task-description">▻ {task.description}</p>}
-                                <hr className="task-line"/>
-                            </div>
-                        ))}
+                        <Calendar
+                            selectedDate={null}
+                            activeDates={activeDates}
+                            onSelectDate={onDaySelect}
+                            onMonthChange={fetchActiveDates}
+                            isResetButtonVisible={false}
+                        />
                     </div>
                 </div>
                 <div className="card-container">
                     <div className="card">
-                        <DropdownButton 
+                        <DropdownButton
                             header={'Sections'}
-                            onOpen={() => {setIsSectionsDropdownOpen(!isSectionsDropdownOpen)}}
+                            onOpen={() => setIsSectionsDropdownOpen(!isSectionsDropdownOpen)}
                             dropdownOpen={isSectionsDropdownOpen}
                             marginTop="0"
-                            marginBottom="0"                            
+                            marginBottom="0"
                         ></DropdownButton>
                         {isSectionsDropdownOpen && (
                             <>
                                 <button className="home-button" onClick={() => navigate('/tasks')}>Task</button>
                                 <button className="home-button" onClick={() => navigate('/shopping')}>Shopping List</button>
                                 <button className="home-button" onClick={() => navigate('/items')}>Shopping Items</button>
-                                <button className="home-button">Metrics</button>                            
+                                <button className="home-button">Metrics</button>
                             </>
                         )}
                     </div>
                 </div>
-                <div className="card-container" style={{marginBottom: '4rem'}}>
+                <div className="card-container" style={{ marginBottom: '4rem' }}>
                     <div className="card">
                         <DropdownButton
                             header={'Alerts'}
-                            onOpen={() => setisAlertsDropdownOpen(!isAlertsDropdownOpen)}
+                            onOpen={() => setIsAlertsDropdownOpen(!isAlertsDropdownOpen)}
                             dropdownOpen={isAlertsDropdownOpen}
                             marginTop="0"
-                            marginBottom="0"                            
+                            marginBottom="0"
                         ></DropdownButton>
                     </div>
                 </div>
-                <button 
-                    className="logout-button" 
-                    onClick={handleLogout}>                    
-                ⏏</button>
+                <button
+                    className="logout-button"
+                    onClick={handleLogout}>
+                    ⏏
+                </button>
             </div>
         </>
     )
