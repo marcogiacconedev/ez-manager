@@ -11,6 +11,8 @@ import ItemPage from './pages/ItemPage'
 import ItemForm from './pages/ItemForm'
 import NavDrawer from './components/NavDrawer'
 import { NavProvider } from './context/NavContext'
+import LinkPage from './pages/LinkPage'
+import LinkForm from './pages/LinkForm'
 
 function App() {
 
@@ -70,6 +72,21 @@ function App() {
             <ItemForm />
           </ProtectedRoute>
         } />                 
+        <Route path="/links" element={
+          <ProtectedRoute>
+            <LinkPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/links/create" element={
+          <ProtectedRoute>
+            <LinkForm />
+          </ProtectedRoute>
+        } />
+        <Route path="/links/create/:linkId" element={
+          <ProtectedRoute>
+            <LinkForm />
+          </ProtectedRoute>
+        } />
         <Route path="*" element={<Navigate to="/home" replace />} />        
       </Routes>
     </BrowserRouter>

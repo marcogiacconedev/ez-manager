@@ -12,68 +12,41 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "Links")
 public class Link {
+
     @Id
     @GeneratedValue
     private UUID id;
 
-    @Column(
-        nullable = false,
-        name = "user_id"
-    )
+    @Column(nullable = false, name = "user_id")
     private UUID userId;
 
-    @Column(
-        nullable = false,
-        name = "name"
-    )
+    @Column(nullable = false, name = "name")
     private String name;
 
-    @Column(
-        nullable = false,
-        name = "link"
-    )
-    private String link;
+    @Column(nullable = false, name = "link")
+    private String url;
 
-    @Column(
-        nullable = false,
-        name = "created_at"
-    )
+    @Column(name = "category")
+    private String category;
+
+    @Column(nullable = false, name = "created_at")
     private LocalDateTime createdAt;
 
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
-    //getters and setters
-    public UUID getId() {
-        return id;
-    }
-    public void setId(UUID id) {
-        this.id = id;
-    }
+    public UUID getUserId() { return userId; }
+    public void setUserId(UUID userId) { this.userId = userId; }
 
-    public UUID getUserId() {
-        return userId;
-    }
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
+    public String getUrl() { return url; }
+    public void setUrl(String url) { this.url = url; }
 
-    public String getLink() {
-        return link;
-    }
-    public void setLink(String link) {
-        this.link = link;
-    }
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }
