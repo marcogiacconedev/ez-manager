@@ -517,6 +517,24 @@ input {
 .calendar__day--today      { border: 1px solid var(--accent); color: var(--accent); font-weight: 700; }
 .calendar__day--selected   { background: var(--accent); color: #0c0c10; font-weight: 700; }
 
+.calendar__day--has-tasks  { position: relative; }
+.calendar__day--has-tasks::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  box-shadow: 0 0 5px var(--accent-glow);
+}
+.calendar__day--selected.calendar__day--has-tasks::after {
+  background-color: #0c0c10;
+  box-shadow: none;
+}
+
 /* ─── Priority Picker ────────────────────────────────────── */
 
 .prio-picker-container {
