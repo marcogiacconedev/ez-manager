@@ -7,6 +7,7 @@ const NAV_ITEMS = [
     { label: "Tasks",          path: "/tasks" },
     { label: "Shopping List",  path: "/shopping" },
     { label: "Shopping Items", path: "/items" },
+    { label: "Links",          path: "/links" },
 ];
 
 const NavDrawer = (): React.ReactNode => {

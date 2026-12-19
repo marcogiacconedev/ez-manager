@@ -906,6 +906,52 @@ td:last-child {
   color: var(--error);
 }
 
+/* ─── Link rows ──────────────────────────────────────────── */
+
+.link-search-bar {
+  width: 100%;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.link-category {
+  padding: 0 1.5rem 0.2rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.link-url {
+  padding: 0 1.5rem 0.65rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.link-external-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  width: 28px;
+  border: 1px solid var(--border-muted);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  text-decoration: none;
+  transition: border-color 0.1s, color 0.1s;
+  cursor: pointer;
+}
+
+.link-external-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ─── Toast ──────────────────────────────────────────────── */
 
 @keyframes toast-fade {
