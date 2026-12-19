@@ -968,17 +968,16 @@ td:last-child {
 /* ─── Toast ──────────────────────────────────────────────── */
 
 @keyframes toast-fade {
-  0%   { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  12%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  0%   { opacity: 0; transform: translateY(-6px); }
+  12%  { opacity: 1; transform: translateY(0); }
   75%  { opacity: 1; }
-  100% { opacity: 0; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
 }
 
 .toast {
   position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 1.25rem;
+  right: 1.25rem;
   background-color: var(--surface-3);
   border: 1px solid var(--accent);
   color: var(--accent);
