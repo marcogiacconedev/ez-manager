@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
+import Toast from "../components/Toast";
+import { useToast } from "../hooks/useToast";
 
 const ItemForm = () : React.ReactNode => {
     const token = useAuthStore.getState().token;
@@ -13,7 +15,7 @@ const ItemForm = () : React.ReactNode => {
     const [size, setSize] = useState<string>('');
     const [measure, setMeasure] = useState<string>('');
     const [error, setError] = useState<string>('');
-    const navigate = useNavigate();
+    const { message: toastMsg, show: showToast } = useToast();
 
     const getFormData = (): void => {
         fetch(`${import.meta.env.VITE_API_URL}/api/shoppingitems/${itemIdFromUrl}`, {
@@ -125,13 +127,15 @@ const ItemForm = () : React.ReactNode => {
                 throw new Error('Mandatory fields missing');
             };
             if (itemId) { await updateItem() } else { await createNewItem() }
-            navigate('/items');
+            showToast(itemId ? 'Changes saved ✓' : 'Item created ✓');
+            setError('');
         } catch (error) {
             console.log(error)
         }
     }
 
     return (
+        <>
         <div className="form-page">
             <Header
                 header="Items"
@@ -184,6 +188,8 @@ const ItemForm = () : React.ReactNode => {
                 </div>
             </div>
         </div>
+        <Toast message={toastMsg} />
+        </>
     )
 }
 

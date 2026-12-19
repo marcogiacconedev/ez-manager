@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import Calendar from "../components/Calendar";
 import Header from "../components/Header";
 import DropdownButton from "../components/DropdownButton";
+import Toast from "../components/Toast";
+import { useToast } from "../hooks/useToast";
 
 export interface TaskRequest {
     name: string,
@@ -28,7 +30,7 @@ const TaskForm = (): React.ReactNode => {
     const [isNotesOpen, setIsNotesOpen] = useState<boolean>(false);
 
     const [error, setError] = useState<string>("");
-    const navigate = useNavigate();
+    const { message: toastMsg, show: showToast } = useToast();
 
     const onSelectDate = (date: Date | null): void => {
         if (date) {
@@ -84,7 +86,8 @@ const TaskForm = (): React.ReactNode => {
             const data = await response.json();
 
             if (data.id) {
-                navigate('/tasks');
+                showToast(taskId ? 'Changes saved ✓' : 'Task created ✓');
+                setError('');
             } else {
                 setError("Operazione non riuscita");
             }
@@ -99,6 +102,7 @@ const TaskForm = (): React.ReactNode => {
     }
 
     return (
+        <>
         <div className="form-page">
             <Header
                 header="Task"
@@ -193,6 +197,8 @@ const TaskForm = (): React.ReactNode => {
                 </div>
             </div>
         </div>
+        <Toast message={toastMsg} />
+        </>
     )
 }
 
