@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 
@@ -9,10 +9,15 @@ export interface LoginRequest {
 
 const LoginPage = (): React.ReactNode => {
 	const navigate = useNavigate();
-  	const setAuth = useAuthStore((state) => state.setAuth)
+  	const setAuth = useAuthStore((state) => state.setAuth);
+	const token = useAuthStore((state) => state.token);
 	const [error, setError] = useState<string>("");
 	const [username, setUsername] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
+
+	useEffect(() => {
+		if (token) navigate('/home', { replace: true });
+	}, [token]);
 	const login = async (): Promise<void> => {
 		try {
 			const requestBody: LoginRequest = {
