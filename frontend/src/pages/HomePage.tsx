@@ -10,6 +10,7 @@ export interface Task {
     name: string,
     priority: number,
     wholeDay: boolean,
+    time: string | null,
     subtaskOf: string | null,
     description: string | null,
     date: Date,
@@ -113,7 +114,7 @@ const HomePage = (): React.ReactNode => {
                             onClick={() => navigate(`/tasks/create/${task.id}`)}
                         >
                             <div className={`task-completed-led ${task.completedAt ? 'completed' : ''}`} />
-                            <p className="task-display-item task-date">▶ {new Date(task.date).toDateString()}</p>
+                            <p className="task-display-item task-date">▶ {new Date(task.date).toDateString()}{!task.wholeDay && task.time && <span className="task-time-badge">{task.time.substring(0, 5)}</span>}</p>
                             <p className="task-display-item task-name">▻ {task.name}</p>
                             {task.description !== '' && (
                                 <p className="task-display-item task-description">▻ {task.description}</p>

@@ -65,6 +65,7 @@ public class TaskService {
             task.setPriority(dto.getPriority());
         }
         task.setSubtaskOf(dto.getSubtaskOf());
+        task.setTime(dto.getWholeDay() == Boolean.TRUE ? null : dto.getTime());
         task.setCreatedAt(LocalDateTime.now());
         task.setCompletedAt(dto.getCompletedAt());
 
@@ -103,6 +104,7 @@ public class TaskService {
         task.setWholeDay(dto.getWholeDay());
         task.setPriority(dto.getPriority());
         task.setSubtaskOf(dto.getSubtaskOf());
+        task.setTime(dto.getWholeDay() == Boolean.TRUE ? null : dto.getTime());
         task.setCompletedAt(dto.getCompletedAt());
 
         return new TaskResponse(taskRepository.save(task));
