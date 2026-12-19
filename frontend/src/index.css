@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Bitcount:wght@100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 :root {
   /* Surfaces */
@@ -41,7 +40,7 @@
 
   /* Typography */
   --mono: "Space Mono", ui-monospace, Consolas, monospace;
-  --heading: "Bitcount", system-ui;
+  --heading: "Space Mono", ui-monospace, monospace;
 
   font: 15px/155% var(--mono);
   letter-spacing: 0.01em;
@@ -71,13 +70,12 @@
 
 .header {
   font-family: var(--heading);
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-size: 3.25rem;
+  font-weight: 700;
+  font-size: 2.4rem;
   margin-left: 1.5rem;
   padding: 1.75rem 0 0.1rem 0;
   color: var(--text-h);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.1;
 }
 
