@@ -8,150 +8,161 @@ import EmptyListRow from "../components/EmptyListRow";
 import { useAuthStore } from "../store/useAuthStore";
 import type { Task } from "./HomePage";
 
+const toISO = (d: Date) => d.toISOString().split('T')[0];
+
+const fmtShort = (d: Date) =>
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
 const TaskPage = (): React.ReactNode => {
     const token = useAuthStore.getState().token;
-    const [tasks, setTasks] = useState<Task[]>([]);
-    const [page, setPage] = useState<number>(0);
+    const navigate = useNavigate();
+
+    const [tasks, setTasks]           = useState<Task[]>([]);
+    const [page, setPage]             = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const resultsPerPage = 4;
+
     const [searchParams] = useSearchParams();
     const dateFromUrl = searchParams.get('date');
-    const [selectedDate, setSelectedDate] = useState<Date | null>(
+    const [rangeStart, setRangeStart] = useState<Date | null>(
         dateFromUrl ? new Date(dateFromUrl + 'T12:00:00') : null
     );
-    const resultsPerPage = 4;
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const navigate = useNavigate();
-    const [calendarOpen, setCalendaropen] = useState<boolean>(false);
-    const [openDeleteModal, setOpenDeleteModal] = useState<string>('');
+    const [rangeEnd, setRangeEnd]     = useState<Date | null>(null);
 
-    const getTasks = async (): Promise<void> => {
-        let url: string = `${import.meta.env.VITE_API_URL}/api/tasks?page=${page}&size=${resultsPerPage}`;
-        if (selectedDate) {
-            const formattedDate = selectedDate?.toISOString().split("T")[0];
-            url = `${url}&date=${formattedDate}`
+    const [calendarOpen, setCalendarOpen]   = useState(false);
+    const [openDeleteModal, setOpenDeleteModal] = useState('');
+
+    const getTasks = (): void => {
+        let url = `${import.meta.env.VITE_API_URL}/api/tasks?page=${page}&size=${resultsPerPage}`;
+        if (rangeStart && rangeEnd) {
+            const lo = rangeStart < rangeEnd ? rangeStart : rangeEnd;
+            const hi = rangeStart < rangeEnd ? rangeEnd   : rangeStart;
+            url += `&startDate=${toISO(lo)}&endDate=${toISO(hi)}`;
+        } else if (rangeStart) {
+            url += `&date=${toISO(rangeStart)}`;
         }
-        fetch(url, {
-            headers : {
-                "Authorization" : `Bearer ${token}`
+        fetch(url, { headers: { 'Authorization': `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => { setTotalPages(data.page.totalPages); setTasks(data.content); });
+    };
+
+    useEffect(() => { getTasks(); }, [page, rangeStart, rangeEnd]);
+
+    const onSelectDate = (date: Date): void => {
+        if (!rangeStart || rangeEnd !== null) {
+            // No start yet, or range already complete → begin a new selection
+            setRangeStart(date);
+            setRangeEnd(null);
+            setPage(0);
+        } else {
+            // Start is set, end is not → finalise range
+            if (date.getTime() === rangeStart.getTime()) {
+                // Same day → single-day range
+                setRangeEnd(date);
+            } else if (date < rangeStart) {
+                // Clicked before start → swap
+                setRangeEnd(rangeStart);
+                setRangeStart(date);
+            } else {
+                setRangeEnd(date);
             }
-        })
-        .then(res => res.json())
-        .then(data => {
-            setTotalPages(data.page.totalPages);
-            setTasks(data.content);
-        })        
-    } 
-
-    useEffect(() => {
-        getTasks();
-    }, [page, selectedDate])
-
-    const changePage = (value: number) : void => {
-        if (page + value < 0 || page + value >= totalPages) {
-            return
+            setPage(0);
         }
-        setPage(page + value);
-    }
+    };
 
-    const onSelectDate = (date: Date | null): void => {
-        setSelectedDate(date);
-    }
+    const reset = (): void => {
+        setRangeStart(null);
+        setRangeEnd(null);
+        setPage(0);
+    };
 
-    const toggleCalendarDropdown = (): void => {
-        setCalendaropen(!calendarOpen);
-    }
+    const changePage = (delta: number): void => {
+        const next = page + delta;
+        if (next < 0 || next >= totalPages) return;
+        setPage(next);
+    };
 
     const deleteTask = (task: Task): void => {
-        console.log(task);
         fetch(`${import.meta.env.VITE_API_URL}/api/tasks/${task.id}`, {
             method: 'DELETE',
-            headers: {
-                "Authorization" : `Bearer ${token}`
-            }
-        })
-        .then(() => getTasks());
-    }
+            headers: { 'Authorization': `Bearer ${token}` },
+        }).then(() => getTasks());
+    };
+
+    const calendarLabel = rangeStart
+        ? rangeEnd
+            ? `${fmtShort(rangeStart)} → ${fmtShort(rangeEnd)}`
+            : `${fmtShort(rangeStart)} →`
+        : 'Date';
 
     return (
         <>
-            <Header
-                header="Task"
-                username={null}
-            ></Header>
+            <Header header="Task" username={null} />
             <div className="card-container">
                 <div className="card">
-                    <EmptyListRow
-                        isRowVisible={tasks.length < 1}
-                        text={'No tasks found ♫ ♪'}
-                    ></EmptyListRow>                    
-                    {
-                        tasks.map((task) => (
+                    <EmptyListRow isRowVisible={tasks.length < 1} text="No tasks found ♫ ♪" />
+                    {tasks.map(task => (
                         <div key={task.id} className="task-display-row" onClick={() => navigate(`/tasks/create/${task.id}`)}>
-                            <div className={`task-completed-led ${task.completedAt ? 'completed' : ''}`}></div>
-                            <p className="task-display-item task-date">▶ {new Date(task.date).toDateString()}{!task.wholeDay && task.time && <span className="task-time-badge">{task.time.substring(0, 5)}</span>}</p>
+                            <div className={`task-completed-led ${task.completedAt ? 'completed' : ''}`} />
+                            <p className="task-display-item task-date">
+                                ▶ {new Date(task.date).toDateString()}
+                                {!task.wholeDay && task.time && (
+                                    <span className="task-time-badge">{task.time.substring(0, 5)}</span>
+                                )}
+                            </p>
                             <p className="task-display-item task-name">▻ {task.name}</p>
-                            {task.description !== '' && <p className="task-display-item task-description">▻ {task.description}</p>}
+                            {task.description !== '' && (
+                                <p className="task-display-item task-description">▻ {task.description}</p>
+                            )}
                             <div className="delete-item-button-container">
                                 {openDeleteModal === task.id && (
-                                    <button 
+                                    <button
                                         className="delete-item-button"
-                                        style={{
-                                            // border: '1px solid red',
-                                            marginRight: '1rem'
-                                        }}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            deleteTask(task);
-                                        }}
+                                        onClick={e => { e.stopPropagation(); deleteTask(task); }}
                                     >Delete?</button>
-                                )}                                
-                                <button 
+                                )}
+                                <button
                                     className="delete-item-button"
-                                    onClick={(e) => {
+                                    onClick={e => {
                                         e.stopPropagation();
-                                        if (openDeleteModal !== task.id) {
-                                            setOpenDeleteModal(task.id);
-                                        } else {
-                                            setOpenDeleteModal('');
-                                        }
+                                        setOpenDeleteModal(openDeleteModal === task.id ? '' : task.id);
                                     }}
-                                >X</button>
+                                >✕</button>
                             </div>
-                            <hr className="task-line"/>
+                            <hr className="task-line" />
                         </div>
-                        ))
-                    }
+                    ))}
                     <div className="paginator-container">
                         <button className="paginator-button" onClick={() => changePage(-1)}>Previous</button>
                         <p className="paginator-button">{page + 1}</p>
                         <button className="paginator-button" onClick={() => changePage(1)}>Next</button>
                     </div>
                     <div className="add-button-container">
-                        <AddButton
-                            url={'/tasks/create'}
-                            text={'Create new'}
-                        ></AddButton>     
+                        <AddButton url="/tasks/create" text="Create new" />
                     </div>
-                </div>           
+                </div>
+
                 <div className="card">
                     <DropdownButton
-                        header={'Date'}
-                        onOpen={toggleCalendarDropdown}
+                        header={calendarLabel}
+                        onOpen={() => setCalendarOpen(!calendarOpen)}
                         dropdownOpen={calendarOpen}
                         marginTop="0"
-                        marginBottom="0"                    
-                    ></DropdownButton>
-                    {calendarOpen && (                    
+                        marginBottom="0"
+                    />
+                    {calendarOpen && (
                         <Calendar
-                            selectedDate={selectedDate ? selectedDate : new Date()}
-                            onSelectDate={date => onSelectDate(date)}
-                            onReset={() => onSelectDate(null)}
+                            selectedDate={rangeStart}
+                            rangeEnd={rangeEnd}
+                            onSelectDate={onSelectDate}
+                            onReset={reset}
                             isResetButtonVisible={true}
-                        ></Calendar>                        
+                        />
                     )}
                 </div>
             </div>
         </>
-    )
-}
+    );
+};
 
 export default TaskPage;
