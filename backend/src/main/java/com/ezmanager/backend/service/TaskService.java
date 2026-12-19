@@ -27,13 +27,16 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Page<TaskResponse> getTasksByUserId(UUID userId, int page, int size, LocalDate date) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("date").descending());
-        if (date == null) {
-            return taskRepository.findByUserId(userId, pageable).map(TaskResponse::new);
+    public Page<TaskResponse> getTasksByUserId(UUID userId, int page, int size, LocalDate date, LocalDate startDate, LocalDate endDate) {
+        if (startDate != null && endDate != null) {
+            Pageable pageable = PageRequest.of(page, size, Sort.by("date").ascending());
+            return taskRepository.findByUserIdAndDateBetween(userId, startDate, endDate, pageable).map(TaskResponse::new);
         }
-
-        return taskRepository.findByUserIdAndDate(userId, date, pageable).map(TaskResponse::new);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("date").descending());
+        if (date != null) {
+            return taskRepository.findByUserIdAndDate(userId, date, pageable).map(TaskResponse::new);
+        }
+        return taskRepository.findByUserId(userId, pageable).map(TaskResponse::new);
     }
 
     public TaskResponse getTaskById(UUID taskId, UUID userId) {

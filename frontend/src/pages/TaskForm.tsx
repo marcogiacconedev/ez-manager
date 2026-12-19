@@ -99,92 +99,100 @@ const TaskForm = (): React.ReactNode => {
     }
 
     return (
-        <>
+        <div className="form-page">
             <Header
                 header="Task"
                 username={null}
-                isNavigationButtonVisible={true}
-            ></Header>
-            <div className="card">
-                <input 
-                    type="text" 
-                    placeholder="name" 
-                    className="form-input" 
-                    value={taskName} 
-                    onChange={e => {setTaskName(e.target.value)}}
-                    disabled={completedAt ? true : false}/>
-                <DropdownButton
-                    header={'Date'}
-                    onOpen={() => setIsCalendarOpen(!isCalendarOpen)}
-                    dropdownOpen={isCalendarOpen}
-                    marginTop="1.5rem"
-                    marginBottom="0"                    
-                ></DropdownButton>
-                { isCalendarOpen && (
-                    <Calendar
-                        selectedDate={date}
-                        onSelectDate={onSelectDate}
-                    />
-                )}
-                <DropdownButton
-                    header={'Notes'}
-                    onOpen={() => setIsNotesOpen(!isNotesOpen)}
-                    dropdownOpen={isNotesOpen}
-                    marginTop="1.5rem"
-                    marginBottom="0"
-                ></DropdownButton>
-                { isNotesOpen && (
-                    <textarea 
-                        name="description" 
-                        id="description" 
-                        placeholder="notes" 
-                        className="form-textarea" 
-                        value={description} 
-                        onChange={e => {setDescription(e.target.value)}}
-                        disabled={completedAt ? true : false}    
-                    ></textarea>                
-                )}
-                <DropdownButton
-                    header={'Priority'}
-                    onOpen={() => setIsPriorityDropdownOpen(!isPriorityDropdownOpen)}
-                    dropdownOpen={isPriorityDropdownOpen}
-                    marginTop="1.5rem"
-                    marginBottom={isPriorityDropdownOpen ? "0rem" : "1.5rem"}                    
-                ></DropdownButton>
-                {isPriorityDropdownOpen && (
-                    <>
-                    <div className="prio-row-container">
-                        <button className="home-button" onClick={() => setPriority(1)}>1</button>
-                        {priority === 1 && (<span className="prio-row-tick">✓</span>)}                
-                    </div>
-                    <div className="prio-row-container">
-                        <button className="home-button" onClick={() => setPriority(2)}>2</button>
-                        {priority === 2 && (<span className="prio-row-tick">✓</span>)}
-                    </div>
-                    <div className="prio-row-container">
-                        <button className="home-button" onClick={() => setPriority(3)}>3</button>                            
-                        {priority === 3 && (<span className="prio-row-tick">✓</span>)}
-                    </div>
-                    </>
-                )}
-                <div className="submit-form-container">
-                    <button 
-                        className={`mark-as-done-button ${completedAt ? 'done' : ''}`}
-                        onClick={() => setCompletedAt(new Date())}>
-                        {completedAt ? 'Task completed ✓' : 'Mark as completed'}
-                    </button>
-                    <button 
-                        className="submit-form-button" 
-                        onClick={submitForm} 
-                    >{taskId ? 'Apply Changes' : 'Submit'}</button>
-                    { error && 
-                        <div className="error-message-container">
-                            <p className="error-message">{error}</p>
+            />
+            <div className="form-body">
+                <div className="card form-card">
+                    <div className="form-scroll-area">
+                        <div className="form-field">
+                            <input
+                                type="text"
+                                placeholder="name"
+                                className="form-input"
+                                value={taskName}
+                                onChange={e => setTaskName(e.target.value)}
+                                disabled={completedAt ? true : false}
+                            />
                         </div>
-                    }
+                        <DropdownButton
+                            header={'Date'}
+                            onOpen={() => setIsCalendarOpen(!isCalendarOpen)}
+                            dropdownOpen={isCalendarOpen}
+                            marginTop="1.5rem"
+                            marginBottom="0"
+                        />
+                        {isCalendarOpen && (
+                            <Calendar
+                                selectedDate={date}
+                                onSelectDate={onSelectDate}
+                            />
+                        )}
+                        <DropdownButton
+                            header={'Notes'}
+                            onOpen={() => setIsNotesOpen(!isNotesOpen)}
+                            dropdownOpen={isNotesOpen}
+                            marginTop="1.5rem"
+                            marginBottom="0"
+                        />
+                        {isNotesOpen && (
+                            <div className="form-field">
+                                <textarea
+                                    name="description"
+                                    id="description"
+                                    placeholder="notes"
+                                    className="form-textarea"
+                                    value={description}
+                                    onChange={e => setDescription(e.target.value)}
+                                    disabled={completedAt ? true : false}
+                                />
+                            </div>
+                        )}
+                        <DropdownButton
+                            header={'Priority'}
+                            onOpen={() => setIsPriorityDropdownOpen(!isPriorityDropdownOpen)}
+                            dropdownOpen={isPriorityDropdownOpen}
+                            marginTop="1.5rem"
+                            marginBottom={isPriorityDropdownOpen ? "0rem" : "1.5rem"}
+                        />
+                        {isPriorityDropdownOpen && (
+                            <>
+                                <div className="prio-row-container">
+                                    <button className="home-button" onClick={() => setPriority(1)}>1</button>
+                                    {priority === 1 && <span className="prio-row-tick">✓</span>}
+                                </div>
+                                <div className="prio-row-container">
+                                    <button className="home-button" onClick={() => setPriority(2)}>2</button>
+                                    {priority === 2 && <span className="prio-row-tick">✓</span>}
+                                </div>
+                                <div className="prio-row-container">
+                                    <button className="home-button" onClick={() => setPriority(3)}>3</button>
+                                    {priority === 3 && <span className="prio-row-tick">✓</span>}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                    <div className="submit-form-container">
+                        <button
+                            className={`mark-as-done-button ${completedAt ? 'done' : ''}`}
+                            onClick={() => setCompletedAt(new Date())}
+                        >
+                            {completedAt ? 'Task completed ✓' : 'Mark as completed'}
+                        </button>
+                        <button className="submit-form-button" onClick={submitForm}>
+                            {taskId ? 'Apply Changes' : 'Submit'}
+                        </button>
+                        {error &&
+                            <div className="error-message-container">
+                                <p className="error-message">{error}</p>
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
-        </>
+        </div>
     )
 }
 

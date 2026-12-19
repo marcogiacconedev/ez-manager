@@ -16,6 +16,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID>{
     Page<Task> findByUserId(UUID userId, Pageable pageable);
     Page<Task> findByUserIdAndDate(UUID userId, LocalDate date, Pageable pageable);
 
+    Page<Task> findByUserIdAndDateBetween(UUID userId, LocalDate startDate, LocalDate endDate, Pageable pageable);
+
     @Query("SELECT DISTINCT t.date FROM Task t WHERE t.userId = :userId AND t.date >= :start AND t.date <= :end")
     List<LocalDate> findActiveDatesByUserIdBetween(
         @Param("userId") UUID userId,

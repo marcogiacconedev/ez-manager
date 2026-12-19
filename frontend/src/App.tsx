@@ -9,11 +9,15 @@ import TaskForm from './pages/TaskForm'
 import ShoppingListForm from './pages/ShoppingListForm'
 import ItemPage from './pages/ItemPage'
 import ItemForm from './pages/ItemForm'
+import NavDrawer from './components/NavDrawer'
+import { NavProvider } from './context/NavContext'
 
 function App() {
 
   return (
+    <NavProvider>
     <BrowserRouter>
+      <NavDrawer />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/home" element={
@@ -69,6 +73,7 @@ function App() {
         <Route path="*" element={<Navigate to="/home" replace />} />        
       </Routes>
     </BrowserRouter>
+    </NavProvider>
   )
 }
 

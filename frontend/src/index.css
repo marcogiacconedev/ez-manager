@@ -87,7 +87,7 @@
   letter-spacing: 0.08em;
 }
 
-.header-home-button {
+.header-nav-button {
   margin-right: 1.25rem;
   height: 32px;
   width: 44px;
@@ -100,7 +100,7 @@
   transition: border-color 0.15s, color 0.15s, background-color 0.15s;
 }
 
-.header-home-button:hover {
+.header-nav-button:hover {
   background-color: var(--surface-4);
   border-color: var(--accent);
   color: var(--accent);
@@ -179,14 +179,14 @@ input {
 
 .form-textarea {
   height: 180px;
-  min-width: 92%;
-  max-width: 92%;
   resize: vertical;
 }
 
-.form-input,
-.form-textarea {
-  width: 92%;
+.form-field .form-input,
+.form-field .form-textarea {
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
 }
 
 /* ─── Primary Buttons ────────────────────────────────────── */
@@ -213,6 +213,42 @@ input {
 .add-button:hover {
   background-color: #72ff4e;
   box-shadow: 0 0 18px var(--accent-glow);
+}
+
+/* ─── Form page layout ───────────────────────────────────── */
+
+.form-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.form-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-card {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.form-field {
+  width: 100%;
+  padding: 0 1rem;
+}
+
+.form-scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-muted) transparent;
 }
 
 /* ─── Form Action Buttons ────────────────────────────────── */
@@ -753,6 +789,120 @@ td:last-child {
 .logout-button:hover {
   background-color: var(--surface-3);
   border-color: var(--error-border);
+  color: var(--error);
+}
+
+/* ─── Nav Drawer ─────────────────────────────────────────── */
+
+
+.nav-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  z-index: 100;
+  pointer-events: none;
+  transition: background 0.25s;
+}
+
+.nav-drawer-overlay--visible {
+  background: rgba(0, 0, 0, 0.55);
+  pointer-events: all;
+}
+
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 220px;
+  background-color: var(--surface-2);
+  border-left: 1px solid var(--border-muted);
+  z-index: 101;
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-drawer--open {
+  transform: translateX(0);
+}
+
+.nav-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nav-drawer-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nav-drawer-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  transition: color 0.1s;
+}
+
+.nav-drawer-close:hover {
+  color: var(--text);
+}
+
+.nav-drawer-links {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+}
+
+.nav-drawer-item {
+  text-align: left;
+  padding: 0.9rem 1.25rem;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  background: none;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.nav-drawer-item:hover {
+  background-color: var(--surface-3);
+  color: var(--text-h);
+}
+
+.nav-drawer-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.75rem 0;
+}
+
+.nav-drawer-logout {
+  width: 100%;
+  text-align: left;
+  padding: 0.9rem 1.25rem;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+
+.nav-drawer-logout:hover {
+  background-color: var(--error-bg);
   color: var(--error);
 }
 

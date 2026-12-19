@@ -42,9 +42,11 @@ public class TaskController {
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
         @AuthenticationPrincipal String userId
         ) {
-        return ResponseEntity.ok(taskService.getTasksByUserId(UUID.fromString(userId), page, size, date));
+        return ResponseEntity.ok(taskService.getTasksByUserId(UUID.fromString(userId), page, size, date, startDate, endDate));
     }
 
     @GetMapping("/active-dates")
