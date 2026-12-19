@@ -18,6 +18,7 @@ const LinkPage = (): React.ReactNode => {
     const navigate = useNavigate();
 
     const [links, setLinks] = useState<Link[]>([]);
+    const [copiedId, setCopiedId] = useState<string | null>(null);
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [nameFilter, setNameFilter] = useState('');
@@ -98,6 +99,16 @@ const LinkPage = (): React.ReactNode => {
                             )}
                             <p className="task-display-item link-url">{link.url}</p>
                             <div className="delete-item-button-container">
+                                <button
+                                    className="link-external-btn"
+                                    onClick={e => {
+                                        e.stopPropagation();
+                                        navigator.clipboard.writeText(link.url);
+                                        setCopiedId(link.id);
+                                        setTimeout(() => setCopiedId(null), 1500);
+                                    }}
+                                    title="Copy URL"
+                                >{copiedId === link.id ? '✓' : '⎘'}</button>
                                 <a
                                     href={link.url}
                                     target="_blank"
