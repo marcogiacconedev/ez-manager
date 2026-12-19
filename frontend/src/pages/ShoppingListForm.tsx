@@ -258,14 +258,17 @@ const ShoppingListForm = (): React.ReactNode => {
     };
 
     return (
-        <>
+        <div className="form-page">
             <Header
                 header="Shopping"
                 username={null}
-                isNavigationButtonVisible={true}
-            ></Header>
-            <div className="card">
-                <input type="text" placeholder="name" className="form-input" value={name} onChange={e => {setName(e.target.value)}}/>
+            />
+            <div className="form-body">
+            <div className="card form-card">
+                <div className="form-scroll-area">
+                <div className="form-field">
+                    <input type="text" placeholder="name" className="form-input" value={name} onChange={e => setName(e.target.value)} />
+                </div>
                 <DropdownButton
                     header="items"
                     dropdownOpen={isListOpen}
@@ -380,19 +383,25 @@ const ShoppingListForm = (): React.ReactNode => {
                     marginTop="1.5rem"
                     marginBottom="0"                    
                 ></DropdownButton>
-                {isNotesDropdownOpen &&
-                    <textarea name="notes" id="notes" placeholder="notes" className="form-textarea" value={notes} onChange={e => {setNotes(e.target.value)}}></textarea>            
-                }
+                {isNotesDropdownOpen && (
+                    <div className="form-field">
+                        <textarea name="notes" id="notes" placeholder="notes" className="form-textarea" value={notes} onChange={e => setNotes(e.target.value)} />
+                    </div>
+                )}
+                </div>
                 <div className="submit-form-container">
-                    <button className="submit-form-button" onClick={submitForm}>{shoppingListId ? 'Apply Changes' : 'Submit'}</button>
-                    { error && 
+                    <button className="submit-form-button" onClick={submitForm}>
+                        {shoppingListId ? 'Apply Changes' : 'Submit'}
+                    </button>
+                    {error &&
                         <div className="error-message-container">
                             <p className="error-message">{error}</p>
                         </div>
                     }
                 </div>
             </div>
-        </>
+            </div>
+        </div>
     )
 }
 

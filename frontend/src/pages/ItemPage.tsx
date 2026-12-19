@@ -62,7 +62,6 @@ const ItemPage = (): React.ReactNode => {
         <>
             <Header
                header="Items"
-               isNavigationButtonVisible={true}
                username={null} 
             ></Header>
             <div className="card-container">
