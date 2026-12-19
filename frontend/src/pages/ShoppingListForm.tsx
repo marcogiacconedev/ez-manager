@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import DropdownButton from "../components/DropdownButton";
 import EmptyListRow from "../components/EmptyListRow";
+import Toast from "../components/Toast";
+import { useToast } from "../hooks/useToast";
 
 export interface ShoppingListRequest {
     name: string,
@@ -73,7 +75,7 @@ const ShoppingListForm = (): React.ReactNode => {
     const [isAddItemsOpen, setIsAddItemsOpen] = useState<boolean>(false);
     const [availableItems, setAvailableItems] = useState<Item[]>([]);
     const [filteredAvailableItems, setFilteredAvailableItems] = useState<Item[]>([]);
-    const navigate = useNavigate();
+    const { message: toastMsg, show: showToast } = useToast();
 
     useEffect(() => {
         // se siamo in modalita edit prende i metadati della lista
@@ -231,9 +233,9 @@ const ShoppingListForm = (): React.ReactNode => {
                 throw new Error("Errore nella chiamata api");
             }
 
-            const data = await response.json();
-            console.log(data);
-            navigate('/shopping');
+            await response.json();
+            showToast(shoppingListId ? 'Changes saved ✓' : 'List created ✓');
+            setError('');
         } catch (error) {
             console.log(error);
         } finally {
@@ -258,6 +260,7 @@ const ShoppingListForm = (): React.ReactNode => {
     };
 
     return (
+        <>
         <div className="form-page">
             <Header
                 header="Shopping"
@@ -402,6 +405,8 @@ const ShoppingListForm = (): React.ReactNode => {
             </div>
             </div>
         </div>
+        <Toast message={toastMsg} />
+        </>
     )
 }
 

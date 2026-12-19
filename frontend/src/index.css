@@ -906,6 +906,34 @@ td:last-child {
   color: var(--error);
 }
 
+/* ─── Toast ──────────────────────────────────────────────── */
+
+@keyframes toast-fade {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  12%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75%  { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(0); }
+}
+
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--surface-3);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.7rem 1.5rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  box-shadow: var(--shadow), 0 0 18px var(--accent-glow);
+  z-index: 200;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: toast-fade 2.6s ease forwards;
+}
+
 /* ─── Logo / Login page ──────────────────────────────────── */
 
 .logo-container {
