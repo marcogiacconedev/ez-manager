@@ -92,11 +92,11 @@ const LinkPage = (): React.ReactNode => {
                             className="task-display-row"
                             onClick={() => navigate(`/links/create/${link.id}`)}
                         >
-                            <p className="task-display-item task-date">▶ {link.name}</p>
+                            <p className="task-display-item task-name">{link.name}</p>
                             {link.category && (
-                                <p className="task-display-item link-category">▻ {link.category}</p>
+                                <p className="task-display-item task-date">{link.category}</p>
                             )}
-                            <p className="task-display-item link-url">▻ {link.url}</p>
+                            <p className="task-display-item link-url">{link.url}</p>
                             <div className="delete-item-button-container">
                                 <a
                                     href={link.url}
