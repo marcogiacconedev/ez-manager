@@ -980,6 +980,23 @@ td:last-child {
   animation: toast-fade 2.6s ease forwards;
 }
 
+/* ─── 404 ────────────────────────────────────────────────── */
+
+.not-found-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.not-found-message {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+}
+
 /* ─── Logo / Login page ──────────────────────────────────── */
 
 .logo-container {
