@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 type CalendarProps = {
   onSelectDate?: (date: Date) => void;
   selectedDate: Date | null;
+  rangeEnd?: Date | null;        // when defined (even null), enables range mode
   onReset?: () => void;
   isResetButtonVisible?: boolean;
   activeDates?: Set<string>;
@@ -34,7 +35,17 @@ function toDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-export default function Calendar({ onSelectDate, selectedDate, onReset, isResetButtonVisible, activeDates, onMonthChange }: CalendarProps) {
+export default function Calendar({
+  onSelectDate,
+  selectedDate,
+  rangeEnd,
+  onReset,
+  isResetButtonVisible,
+  activeDates,
+  onMonthChange,
+}: CalendarProps) {
+  const rangeMode = rangeEnd !== undefined;
+
   const [cur, setCur] = useState<MonthState>(() => {
     const d = selectedDate ?? new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -66,31 +77,45 @@ export default function Calendar({ onSelectDate, selectedDate, onReset, isResetB
   }
 
   function selectDay(day: number): void {
-    const date = new Date(cur.year, cur.month, day, 12, 0, 0);
-    onSelectDate?.(date);
+    onSelectDate?.(new Date(cur.year, cur.month, day, 12, 0, 0));
   }
 
   function isToday(day: number): boolean {
-    const today = new Date();
-    return (
-      day === today.getDate() &&
-      cur.month === today.getMonth() &&
-      cur.year === today.getFullYear()
-    );
+    const t = new Date();
+    return day === t.getDate() && cur.month === t.getMonth() && cur.year === t.getFullYear();
   }
 
-  function isSelected(day: number): boolean {
-    if (!selectedDate) return false;
-    return (
-      day === selectedDate.getDate() &&
-      cur.month === selectedDate.getMonth() &&
-      cur.year === selectedDate.getFullYear()
-    );
+  function matchesDate(day: number, d: Date | null): boolean {
+    if (!d) return false;
+    return day === d.getDate() && cur.month === d.getMonth() && cur.year === d.getFullYear();
+  }
+
+  // single-mode: exact match; range-mode: start or end
+  function isEndpoint(day: number): boolean {
+    if (rangeMode) return matchesDate(day, selectedDate) || matchesDate(day, rangeEnd ?? null);
+    return matchesDate(day, selectedDate);
+  }
+
+  function isInRange(day: number): boolean {
+    if (!rangeMode || !selectedDate || !rangeEnd) return false;
+    const d    = new Date(cur.year, cur.month, day, 12, 0, 0);
+    const lo   = selectedDate < rangeEnd ? selectedDate : rangeEnd;
+    const hi   = selectedDate < rangeEnd ? rangeEnd    : selectedDate;
+    return d > lo && d < hi;
   }
 
   function hasTask(day: number): boolean {
-    if (!activeDates) return false;
-    return activeDates.has(toDateKey(cur.year, cur.month, day));
+    return activeDates?.has(toDateKey(cur.year, cur.month, day)) ?? false;
+  }
+
+  function dayClass(d: number): string {
+    return [
+      "calendar__day",
+      isEndpoint(d) ? "calendar__day--selected"  : "",
+      isInRange(d)  ? "calendar__day--in-range"   : "",
+      isToday(d)    ? "calendar__day--today"       : "",
+      hasTask(d)    ? "calendar__day--has-tasks"   : "",
+    ].filter(Boolean).join(" ");
   }
 
   return (
@@ -105,32 +130,18 @@ export default function Calendar({ onSelectDate, selectedDate, onReset, isResetB
         {DAYS.map(d => (
           <div key={d} className="calendar__dow">{d}</div>
         ))}
-
         {prevDays.map(d => (
           <div key={`prev-${d}`} className="calendar__day calendar__day--other">{d}</div>
         ))}
-
         {curDays.map(d => (
-          <div
-            key={d}
-            onClick={() => selectDay(d)}
-            className={[
-              "calendar__day",
-              isSelected(d) ? "calendar__day--selected" : "",
-              isToday(d)    ? "calendar__day--today"    : "",
-              hasTask(d)    ? "calendar__day--has-tasks" : "",
-            ].join(" ").trim()}
-          >
-            {d}
-          </div>
+          <div key={d} onClick={() => selectDay(d)} className={dayClass(d)}>{d}</div>
         ))}
-
         {nextDays.map(d => (
           <div key={`next-${d}`} className="calendar__day calendar__day--other">{d}</div>
         ))}
       </div>
 
-      { isResetButtonVisible && (
+      {isResetButtonVisible && (
         <div className="add-button-container">
           <button className="add-button" onClick={onReset}>Reset</button>
         </div>
