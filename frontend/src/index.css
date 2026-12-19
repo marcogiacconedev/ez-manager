@@ -367,6 +367,17 @@ input {
   color: var(--text);
 }
 
+.task-time-badge {
+  margin-left: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.task-time-input {
+  color-scheme: dark;
+}
+
 .task-description,
 .shoppinglist-description {
   padding: 0 1.5rem 0.5rem;
